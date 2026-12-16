@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/compilyator/VNTU_GoLang/labs/Lab2Data/f1laps"
+	"github.com/yaapolinari/f1-lap-times/analyzer"
 )
 
 func main() {
@@ -49,25 +50,17 @@ func main() {
 		fmt.Printf(" %.3f c", float64(v)/1000.0)
 	}
 	fmt.Println()
-	// Знаходимо найшвидше та найповільніше кола з їхніми номерами
-	if len(values) > 0 {
-		fastest := values[0]
-		fastestLap := 1
-		slowest := values[0]
-		slowestLap := 1
-
-		for i, v := range values {
-			if v < fastest {
-				fastest = v
-				fastestLap = i + 1 // +1, бо індексація в Go починається з 0
-			}
-			if v > slowest {
-				slowest = v
-				slowestLap = i + 1
-			}
-		}
-
-		fmt.Printf("Найшвидше коло: №%d (%d мс)\n", fastestLap, fastest)
-		fmt.Printf("Найповільніше коло: №%d (%d мс)\n", slowestLap, slowest)
+	session, err := analyzer.NewLapSession(driver, values)
+	if err != nil {
+		fmt.Println("Помилка аналізу:", err)
+		return
+	}
+	s := analyzer.Analyze(session)
+	fmt.Printf("Мінімум: %d мс, максимум: %d мс, середнє: %.2f мс\n", s.Min, s.Max, s.Average)
+	for i, n := range s.Categories {
+		fmt.Printf("%s: %d\n", analyzer.Category(i), n)
+	}
+	for _, r := range s.Repeats {
+		fmt.Printf("Повтор %d мс: %d рази\n", r.Value, r.Count)
 	}
 }
