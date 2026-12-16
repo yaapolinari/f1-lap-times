@@ -137,21 +137,24 @@ func runAnalyze(args []string) int {
 
 func printResult(session analyzer.LapSession, s analyzer.LapStatistics) {
 	fmt.Println("Пілот:", session.Driver())
-	fmt.Println("Часи кіл (с):")
+	func printResult(session analyzer.LapSession, s analyzer.LapStatistics) {
+	fmt.Println("Пілот:", session.Driver())
+	fmt.Println("Часи кіл:")
 	for _, v := range session.Laps() {
-		fmt.Printf(" %.3f", float64(v)/1000.0)
+		lap, err := analyzer.SetLapDuration(v)
+		if err != nil {
+			fmt.Printf(" [%d мс: помилка: %v]", v, err)
+			continue
+		}
+		fmt.Printf(" %s", analyzer.FormatLapDuration(lap))
 	}
 	fmt.Println()
 	fmt.Printf("Кількість: %d, сума: %d мс\n", s.Count, s.Sum)
 	fmt.Printf("Мінімум: %d мс, максимум: %d мс, середнє: %.2f мс\n", s.Min, s.Max, s.Average)
-}
-func usageError(message string) int {
-	fmt.Fprintln(os.Stderr, "Помилка:", message)
-	fmt.Fprintln(os.Stderr, "Довідка: запустіть програму з підкомандою help")
-	return exitUsage
-}
-
-func dataError(stage string, err error) int {
-	fmt.Fprintf(os.Stderr, "Помилка (%s): %v\n", stage, err)
-	return exitData
+	for i, n := range s.Categories {
+		fmt.Printf("%s: %d\n", analyzer.Category(i), n)
+	}
+	for _, r := range s.Repeats {
+		fmt.Printf("Повтор %d мс, кількість: %d\n", r.Value, r.Count)
+	}
 }
