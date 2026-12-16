@@ -19,15 +19,15 @@ const (
 func (c Category) String() string {
 	switch c {
 	case VeryFast:
-		return "╨┤╤Г╨╢╨╡ ╤И╨▓╨╕╨┤╨║╨╡"
+		return "дуже швидке"
 	case Fast:
-		return "╤И╨▓╨╕╨┤╨║╨╡"
+		return "швидке"
 	case Medium:
-		return "╤Б╨╡╤А╨╡╨┤╨╜╤Ф"
+		return "середнє"
 	case Slow:
-		return "╨┐╨╛╨▓╤Ц╨╗╤М╨╜╨╡"
+		return "повільне"
 	default:
-		return "╨╜╨╡╨▓╤Ц╨┤╨╛╨╝╨╛"
+		return "невідомо"
 	}
 }
 
@@ -44,19 +44,19 @@ type LapSession struct {
 func NewLapSession(driver string, laps []int) (LapSession, error) {
 	trimmed := strings.TrimSpace(driver)
 	if trimmed == "" {
-		return LapSession{}, errors.New("╤Ц╨╝'╤П ╨┐╤Ц╨╗╨╛╤В╨░ ╨╜╨╡ ╨╝╨╛╨╢╨╡ ╨▒╤Г╤В╨╕ ╨┐╨╛╤А╨╛╨╢╨╜╤Ц╨╝")
+		return LapSession{}, errors.New("ім'я пілота не може бути порожнім")
 	}
 	if utf8.RuneCountInString(trimmed) > 100 {
-		return LapSession{}, errors.New("╤Ц╨╝'╤П ╨┐╤Ц╨╗╨╛╤В╨░ ╨╜╨╡ ╨╝╨╛╨╢╨╡ ╨┐╨╡╤А╨╡╨▓╨╕╤Й╤Г╨▓╨░╤В╨╕ 100 ╤Б╨╕╨╝╨▓╨╛╨╗╤Ц╨▓")
+		return LapSession{}, errors.New("ім'я пілота не може перевищувати 100 символів")
 	}
 	if len(laps) < 5 || len(laps) > 100 {
-		return LapSession{}, fmt.Errorf("╨║╤Ц╨╗╤М╨║╤Ц╤Б╤В╤М ╨╖╨╜╨░╤З╨╡╨╜╤М ╨╝╨░╤Ф ╨▒╤Г╤В╨╕ ╨▓╤Ц╨┤ 5 ╨┤╨╛ 100, ╨╛╤В╤А╨╕╨╝╨░╨╜╨╛ %d", len(laps))
+		return LapSession{}, fmt.Errorf("кількість значень має бути від 5 до 100, отримано %d", len(laps))
 	}
 
 	copied := make([]int, len(laps))
 	for i, v := range laps {
 		if v < 60000 || v > 180000 {
-			return LapSession{}, fmt.Errorf("╨╖╨╜╨░╤З╨╡╨╜╨╜╤П %d ╨╝╤Б ╨▓╨╕╤Е╨╛╨┤╨╕╤В╤М ╨╖╨░ ╨╝╨╡╨╢╤Ц 60000тАУ180000 ╨╝╤Б", v)
+			return LapSession{}, fmt.Errorf("значення %d мс виходить за межі 60000–180000 мс", v)
 		}
 		copied[i] = v
 	}
@@ -144,4 +144,38 @@ func Analyze(s LapSession) LapStatistics {
 	}
 
 	return stats
+}
+
+const (
+	minLapMillis = 60_000  // 1 хвилина
+	maxLapMillis = 180_000 // 3 хвилини
+)
+
+var ErrInvalidLapDuration = errors.New("lap duration must be between 60000 and 180000 ms")
+
+type LapDuration struct {
+	Minutes int
+	Seconds int
+	Millis  int
+}
+
+func SetLapDuration(totalMillis int) (LapDuration, error) {
+	if totalMillis < minLapMillis || totalMillis > maxLapMillis {
+		return LapDuration{}, ErrInvalidLapDuration
+	}
+
+	minutes := totalMillis / 60_000
+	remAfterMin := totalMillis % 60_000
+	seconds := remAfterMin / 1_000
+	millis := remAfterMin % 1_000
+
+	return LapDuration{
+		Minutes: minutes,
+		Seconds: seconds,
+		Millis:  millis,
+	}, nil
+}
+
+func FormatLapDuration(d LapDuration) string {
+	return fmt.Sprintf("%d:%02d.%03d", d.Minutes, d.Seconds, d.Millis)
 }
