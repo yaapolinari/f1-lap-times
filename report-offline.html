@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звіт про аналіз часів кіл: hamilton</title>
+<style>
+:root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #172b46; background: #edf3f7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 14px; }
+main { max-width: 980px; margin: auto; background: #fff; padding: 32px; border-top: 6px solid #086574; }
+.eyebrow { color: #086574; font-size: .8rem; letter-spacing: .1em; font-weight: bold; margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 10px 0; overflow-wrap: anywhere; }
+h2 { margin: 30px 0 10px; font-size: 1.25rem; }
+p, dd { line-height: 1.55; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: .92rem; color: #334155; }
+.meta dt { font-weight: bold; }
+.meta dd { margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+.card { background: #f1f7f8; border: 1px solid #ccdde1; border-radius: 6px; padding: 14px; font-size: .9rem; }
+.card strong { display: block; font-size: 1.6rem; margin-top: 6px; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+caption { text-align: left; color: #475569; padding-bottom: 8px; line-height: 1.5; }
+th, td { padding: 10px; border-bottom: 1px solid #dce5ec; text-align: left; overflow-wrap: anywhere; }
+th { background: #172b46; color: #fff; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.zero { color: #475569; }
+.notes dt { font-weight: bold; margin-top: 10px; }
+.notes dd { margin: 2px 0 0; }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #dce5ec; color: #475569; font-size: .9rem; }
+@media (max-width: 600px) { main { padding: 18px; } .meta { grid-template-columns: 1fr; } .meta dd { margin-bottom: 6px; } }
+@media print { body { background: #fff; padding: 0; } main { border: 0; padding: 0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">ЛАБОРАТОРНА РОБОТА №4 • ВАРІАНТ 17</p>
+<h1>Звіт про аналіз часів кіл</h1>
+<p>Варіант 17: «Час кола у Формулі 1». Пілот (предметний параметр): <strong>hamilton</strong></p>
+<dl class="meta">
+<dt>Походження набору</dt><dd>f1laps.Generate</dd>
+<dt>Режим запуску</dt><dd>offline</dd>
+<dt>Seed</dt><dd>42</dd>
+<dt>Дані отримано</dt><dd>2026-12-20T15:25:52&#43;02:00</dd>
+<dt>Звіт створено</dt><dd>2026-12-20T15:38:23&#43;02:00</dd>
+</dl>
+</header>
+
+<section class="cards" aria-label="Основні показники">
+<div class="card">Кількість кіл<strong>20</strong></div>
+<div class="card">Сума, мс<strong>2240330</strong></div>
+<div class="card">Мінімум, мс<strong>60170</strong></div>
+<div class="card">Максимум, мс<strong>177200</strong></div>
+<div class="card">Середнє, мс<strong>112016.50</strong></div>
+</section>
+
+<section>
+<h2>Часи кіл</h2>
+<div class="table-wrap">
+<table>
+<caption>Усі значення у порядку отримання, з повторами. Одиниця вимірювання – мілісекунди.</caption>
+<thead><tr><th scope="col">№</th><th scope="col" class="num">Час, мс</th><th scope="col" class="num">Час, с</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="num">129360</td><td class="num">129.360</td></tr>
+<tr><td>2</td><td class="num">67750</td><td class="num">67.750</td></tr>
+<tr><td>3</td><td class="num">107750</td><td class="num">107.750</td></tr>
+<tr><td>4</td><td class="num">177200</td><td class="num">177.200</td></tr>
+<tr><td>5</td><td class="num">67120</td><td class="num">67.120</td></tr>
+<tr><td>6</td><td class="num">152680</td><td class="num">152.680</td></tr>
+<tr><td>7</td><td class="num">89540</td><td class="num">89.540</td></tr>
+<tr><td>8</td><td class="num">81670</td><td class="num">81.670</td></tr>
+<tr><td>9</td><td class="num">151230</td><td class="num">151.230</td></tr>
+<tr><td>10</td><td class="num">151690</td><td class="num">151.690</td></tr>
+<tr><td>11</td><td class="num">89540</td><td class="num">89.540</td></tr>
+<tr><td>12</td><td class="num">121470</td><td class="num">121.470</td></tr>
+<tr><td>13</td><td class="num">73680</td><td class="num">73.680</td></tr>
+<tr><td>14</td><td class="num">99090</td><td class="num">99.090</td></tr>
+<tr><td>15</td><td class="num">120070</td><td class="num">120.070</td></tr>
+<tr><td>16</td><td class="num">152790</td><td class="num">152.790</td></tr>
+<tr><td>17</td><td class="num">163950</td><td class="num">163.950</td></tr>
+<tr><td>18</td><td class="num">74820</td><td class="num">74.820</td></tr>
+<tr><td>19</td><td class="num">60170</td><td class="num">60.170</td></tr>
+<tr><td>20</td><td class="num">108760</td><td class="num">108.760</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Категорії</h2>
+<div class="table-wrap">
+<table>
+<caption>Усі категорії у визначеному порядку, включно з нульовими кількостями.</caption>
+<thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон</th><th scope="col" class="num">Кількість</th></tr></thead>
+<tbody>
+<tr><td>дуже швидке</td><td>до 79999 мс</td><td class="num">5</td></tr>
+<tr><td>швидке</td><td>80000–99999 мс</td><td class="num">4</td></tr>
+<tr><td>середнє</td><td>100000–129999 мс</td><td class="num">5</td></tr>
+<tr><td>повільне</td><td>від 130000 мс</td><td class="num">6</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Повтори</h2>
+<div class="table-wrap">
+<table>
+<caption>Значення, що трапляються щонайменше двічі, у порядку першої появи.</caption>
+<thead><tr><th scope="col" class="num">Час, мс</th><th scope="col" class="num">Кількість</th></tr></thead>
+<tbody>
+<tr><td class="num">89540</td><td class="num">2</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Пояснення показників</h2>
+<dl class="notes">
+<dt>Сума</dt><dd>Сума всіх часів кіл у мілісекундах.</dd>
+<dt>Мінімум і максимум</dt><dd>Найшвидше й найповільніше коло набору.</dd>
+<dt>Середнє</dt><dd>Сума, поділена на кількість кіл. Округлюється до двох знаків лише для відображення; збережені значення не округлюються.</dd>
+<dt>Категорії</dt><dd>Кожне коло належить рівно одній категорії за часом; сума кількостей дорівнює кількості кіл.</dd>
+<dt>Повтори</dt><dd>Значення, що зустрічається двічі й більше, із кількістю появ.</dd>
+<dt>Час отримання й час створення</dt><dd>Час отримання належить набору й не змінюється; час створення звіту визначається під час його формування.</dd>
+</dl>
+</section>
+
+<footer>Показники обчислено програмою заново з вихідних значень набору. Звіт самодостатній: працює без інтернету та без JavaScript.</footer>
+</main>
+</body>
+</html>
