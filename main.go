@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -36,9 +37,10 @@ const (
 const helpText = `f1-lap-times: варіант 17 «Час кола у Формулі 1»
 
 Підкоманди:
-  analyze   аналіз часів кіл
-  help      довідка
-  version   версія програми
+  analyze        аналіз часів кіл
+  export-fastest експорт усіх кіл із мінімальним часом у JSON
+  help           довідка
+  version        версія програми
 
 Прапорці analyze:
   --mode     online (типово) або offline
@@ -48,6 +50,10 @@ const helpText = `f1-lap-times: варіант 17 «Час кола у Форм�
   --save     новий JSON-файл із набором (online)
   --input    JSON-файл для читання (offline, типово dataset.json)
   --report   новий HTML-звіт (online та offline)
+
+Прапорці export-fastest:
+  --input    JSON-файл для читання (типово dataset.json)
+  --output   новий JSON-файл для збереження (обов'язковий)
 
 Наявні файли не перезаписуються: для повторного запуску вкажіть нове ім'я.
 Типовий шлях dataset.json відраховується від поточного робочого каталогу.
@@ -74,6 +80,30 @@ const analyzeHelpText = `Використання:
   analyze --mode offline
   analyze --mode offline --input dataset.json --report report-offline.html
 `
+
+const exportFastestHelpText = `Використання:
+  export-fastest [--input PATH] --output PATH
+
+  --input    JSON-файл для читання (типово dataset.json)
+  --output   новий JSON-файл для збереження (обов'язковий)
+
+Наявні файли не перезаписуються.
+`
+
+type fastestLapEntry struct {
+	LapNumber int `json:"lapNumber"`
+	TimeMs    int `json:"timeMs"`
+}
+
+type fastestExportPayload struct {
+	SchemaVersion int               `json:"schemaVersion"`
+	Variant       int               `json:"variant"`
+	Subject       string            `json:"subject"`
+	Unit          string            `json:"unit"`
+	MinTimeMs     int               `json:"minTimeMs"`
+	Count         int               `json:"count"`
+	Laps          []fastestLapEntry `json:"laps"`
+}
 
 // generator — джерело даних; у тестах підміняється функцією з лічильником викликів.
 type generator struct {
@@ -118,6 +148,8 @@ func (a *app) run(args []string) int {
 	switch args[0] {
 	case "analyze":
 		return a.runAnalyze(args[1:])
+	case "export-fastest":
+		return a.runExportFastest(args[1:])
 	case "help":
 		if len(args) > 1 {
 			return a.usageError("help не приймає аргументів")
@@ -133,6 +165,83 @@ func (a *app) run(args []string) int {
 	default:
 		return a.usageError(fmt.Sprintf("невідома підкоманда %q", args[0]))
 	}
+}
+
+func (a *app) runExportFastest(args []string) int {
+	fs := flag.NewFlagSet("export-fastest", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	inputPath := fs.String("input", defaultInput, "вхідний JSON")
+	outputPath := fs.String("output", "", "вихідний JSON")
+
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(a.stdout, exportFastestHelpText)
+			return exitOK
+		}
+		return a.usageError(err.Error())
+	}
+	if fs.NArg() > 0 {
+		return a.usageError(fmt.Sprintf("зайвий аргумент %q", fs.Arg(0)))
+	}
+
+	passed := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { passed[f.Name] = true })
+
+	if passed["input"] && strings.TrimSpace(*inputPath) == "" {
+		return a.usageError("--input не може бути порожнім шляхом")
+	}
+	if !passed["output"] || strings.TrimSpace(*outputPath) == "" {
+		return a.usageError("--output є обов'язковим і не може бути порожнім шляхом")
+	}
+	if samePath(*inputPath, *outputPath) {
+		return a.usageError("--input і --output не можуть збігатися")
+	}
+
+	ds, err := store.Load(*inputPath)
+	if err != nil {
+		return a.dataError("читання набору", err)
+	}
+	if err := ds.Validate(); err != nil {
+		return a.dataError("валідація", err)
+	}
+	session, err := ds.Session()
+	if err != nil {
+		return a.dataError("аналіз", err)
+	}
+	stats := analyzer.Analyze(session)
+
+	fastest := make([]fastestLapEntry, 0)
+	for i, ms := range ds.Laps {
+		if ms == stats.Min {
+			fastest = append(fastest, fastestLapEntry{
+				LapNumber: i + 1,
+				TimeMs:    ms,
+			})
+		}
+	}
+
+	payload := fastestExportPayload{
+		SchemaVersion: ds.SchemaVersion,
+		Variant:       ds.Variant,
+		Subject:       ds.Subject,
+		Unit:          ds.Unit,
+		MinTimeMs:     stats.Min,
+		Count:         len(fastest),
+		Laps:          fastest,
+	}
+
+	data, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return a.dataError("підготовка JSON", err)
+	}
+	data = append(data, '\n')
+
+	if err := store.WriteNew(*outputPath, data); err != nil {
+		return a.dataError("запис JSON", err)
+	}
+
+	fmt.Fprintf(a.stdout, "Експортовано найшвидших кіл: %d (мінімум: %d мс) -> %s\n", len(fastest), stats.Min, *outputPath)
+	return exitOK
 }
 
 func (a *app) runAnalyze(args []string) int {
