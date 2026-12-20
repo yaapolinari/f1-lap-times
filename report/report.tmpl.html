@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}: {{.Subject}}</title>
+<style>
+:root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #172b46; background: #edf3f7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 14px; }
+main { max-width: 980px; margin: auto; background: #fff; padding: 32px; border-top: 6px solid #086574; }
+.eyebrow { color: #086574; font-size: .8rem; letter-spacing: .1em; font-weight: bold; margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 10px 0; overflow-wrap: anywhere; }
+h2 { margin: 30px 0 10px; font-size: 1.25rem; }
+p, dd { line-height: 1.55; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: .92rem; color: #334155; }
+.meta dt { font-weight: bold; }
+.meta dd { margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+.card { background: #f1f7f8; border: 1px solid #ccdde1; border-radius: 6px; padding: 14px; font-size: .9rem; }
+.card strong { display: block; font-size: 1.6rem; margin-top: 6px; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+caption { text-align: left; color: #475569; padding-bottom: 8px; line-height: 1.5; }
+th, td { padding: 10px; border-bottom: 1px solid #dce5ec; text-align: left; overflow-wrap: anywhere; }
+th { background: #172b46; color: #fff; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.zero { color: #475569; }
+.notes dt { font-weight: bold; margin-top: 10px; }
+.notes dd { margin: 2px 0 0; }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #dce5ec; color: #475569; font-size: .9rem; }
+@media (max-width: 600px) { main { padding: 18px; } .meta { grid-template-columns: 1fr; } .meta dd { margin-bottom: 6px; } }
+@media print { body { background: #fff; padding: 0; } main { border: 0; padding: 0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">ЛАБОРАТОРНА РОБОТА №4 • ВАРІАНТ {{.VariantNumber}}</p>
+<h1>{{.Title}}</h1>
+<p>Варіант {{.VariantNumber}}: «{{.VariantName}}». Пілот (предметний параметр): <strong>{{.Subject}}</strong></p>
+<dl class="meta">
+<dt>Походження набору</dt><dd>{{.Origin}}</dd>
+<dt>Режим запуску</dt><dd>{{.Mode}}</dd>
+<dt>Seed</dt><dd>{{.SeedText}}</dd>
+<dt>Дані отримано</dt><dd>{{.ObtainedAt}}</dd>
+<dt>Звіт створено</dt><dd>{{.GeneratedAt}}</dd>
+</dl>
+</header>
+
+<section class="cards" aria-label="Основні показники">
+<div class="card">Кількість кіл<strong>{{.Count}}</strong></div>
+<div class="card">Сума, мс<strong>{{.Sum}}</strong></div>
+<div class="card">Мінімум, мс<strong>{{.Min}}</strong></div>
+<div class="card">Максимум, мс<strong>{{.Max}}</strong></div>
+<div class="card">Середнє, мс<strong>{{.Average}}</strong></div>
+</section>
+
+<section>
+<h2>Часи кіл</h2>
+<div class="table-wrap">
+<table>
+<caption>Усі значення у порядку отримання, з повторами. Одиниця вимірювання – мілісекунди.</caption>
+<thead><tr><th scope="col">№</th><th scope="col" class="num">Час, мс</th><th scope="col" class="num">Час, с</th></tr></thead>
+<tbody>
+{{range .Laps}}<tr><td>{{.Position}}</td><td class="num">{{.Value}}</td><td class="num">{{.Seconds}}</td></tr>
+{{end}}</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Категорії</h2>
+<div class="table-wrap">
+<table>
+<caption>Усі категорії у визначеному порядку, включно з нульовими кількостями.</caption>
+<thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон</th><th scope="col" class="num">Кількість</th></tr></thead>
+<tbody>
+{{range .Categories}}<tr><td>{{.Name}}</td><td>{{.Range}}</td><td class="num">{{.Count}}</td></tr>
+{{end}}</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Повтори</h2>
+{{if .HasRepeats}}<div class="table-wrap">
+<table>
+<caption>Значення, що трапляються щонайменше двічі, у порядку першої появи.</caption>
+<thead><tr><th scope="col" class="num">Час, мс</th><th scope="col" class="num">Кількість</th></tr></thead>
+<tbody>
+{{range .Repeats}}<tr><td class="num">{{.Value}}</td><td class="num">{{.Count}}</td></tr>
+{{end}}</tbody>
+</table>
+</div>{{else}}<p>Повторів немає: усі значення різні.</p>{{end}}
+</section>
+
+<section>
+<h2>Пояснення показників</h2>
+<dl class="notes">
+<dt>Сума</dt><dd>Сума всіх часів кіл у мілісекундах.</dd>
+<dt>Мінімум і максимум</dt><dd>Найшвидше й найповільніше коло набору.</dd>
+<dt>Середнє</dt><dd>Сума, поділена на кількість кіл. Округлюється до двох знаків лише для відображення; збережені значення не округлюються.</dd>
+<dt>Категорії</dt><dd>Кожне коло належить рівно одній категорії за часом; сума кількостей дорівнює кількості кіл.</dd>
+<dt>Повтори</dt><dd>Значення, що зустрічається двічі й більше, із кількістю появ.</dd>
+<dt>Час отримання й час створення</dt><dd>Час отримання належить набору й не змінюється; час створення звіту визначається під час його формування.</dd>
+</dl>
+</section>
+
+<footer>Показники обчислено програмою заново з вихідних значень набору. Звіт самодостатній: працює без інтернету та без JavaScript.</footer>
+</main>
+</body>
+</html>
